@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>channelcut_studio · 커머스 디자인·퍼블리싱 워크스페이스</title>
+    <meta
+      name="description"
+      content="배경 제거, 배너 시안, 채널별 규격 변환, 상세페이지 분할·WebP 압축, 명도 대비 점검, 반응형 링크 코드 생성을 한 화면에서 처리하는 브라우저 워크스페이스"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/tools.css" />
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="./" aria-label="채널컷 스튜디오 처음으로">
+        <span class="brand__en">channelcut_<i>studio</i></span>
+        <span class="brand__ko">채널컷 스튜디오</span>
+      </a>
+      <div class="top__right">
+        <span class="top__note">서버 전송 없음 · 브라우저 내 로컬 처리</span>
+        <a class="line-btn" id="infoBtn" href="#about"
+          >기획 배경 · 기술 기록 ↓</a
+        >
+      </div>
+    </header>
+
+    <section class="intro">
+      <p class="eyebrow eyebrow--caps">
+        COMMERCE DESIGN &amp; PUBLISHING WORKSPACE
+      </p>
+      <h1>
+        상품 이미지 편집부터 퍼블리싱 코드까지,<br />한 화면에서 이어갑니다.
+      </h1>
+      <p class="intro__sub">
+        배경 제거, 배너 시안, 채널별 규격 변환, 상세페이지 분할·WebP 압축, 명도
+        대비 점검, 반응형 링크 코드 생성까지 실무에서 반복되는 여섯 단계를
+        하나로 묶었습니다. 유료 API나 서버 전송 없이 무료 오픈소스와 브라우저
+        기능만으로 동작해 누구나 비용 없이 바로 사용할 수 있습니다.
+      </p>
+      <dl class="strip">
+        <div>
+          <dt>실무 흐름 연결</dt>
+          <dd>
+            상품 사진 편집, 배너 제작, WebP 저장, 쇼핑몰에 붙여 넣을 링크 코드
+            생성까지 한곳에서 할 수 있습니다.
+          </dd>
+        </div>
+        <div>
+          <dt>브라우저에서 이미지 처리</dt>
+          <dd>
+            상품 사진은 브라우저에서 처리합니다. 배경 제거에 쓰는 모델은 처음
+            실행할 때 내려받습니다.
+          </dd>
+        </div>
+        <div>
+          <dt>배너와 링크 미리보기</dt>
+          <dd>
+            배너 시안과 글자색 대비를 확인하고, PC와 모바일에서 상품 링크가 놓일
+            위치를 미리 볼 수 있습니다.
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <main class="studio">
+      <div class="studio__work">
+        <!-- 01 공용 작업실 -->
+        <section class="sheet stage-sheet" aria-labelledby="stageTitle">
+          <header class="sheet__head">
+            <h2 id="stageTitle"><span class="no">01</span>비주얼 작업실</h2>
+            <p class="sheet__meta" id="stageMeta">불러오는 중…</p>
+          </header>
+
+          <div
+            class="samples"
+            role="group"
+            aria-label="샘플 이미지 바로 불러오기"
+          >
+            <span class="samples__label">Sample</span>
+            <div class="samples__list" id="sampleList"></div>
+          </div>
+
+          <div class="stage" id="stage">
+            <canvas
+              id="stageCanvas"
+              aria-label="현재 작업 이미지"
+              role="img"
+            ></canvas>
+            <div class="stage__drop" id="stageDrop" hidden>
+              놓으면 작업 이미지 교체
+            </div>
+          </div>
+
+          <div class="stage__bar">
+            <p class="hint" id="stageHint">
+              드래그 앤 드롭 또는 Ctrl+V 붙여넣기 지원 (JPG, PNG, WebP)
+            </p>
+            <div class="stage__actions">
+              <input
+                type="file"
+                id="fileInput"
+                accept="image/png,image/jpeg,image/webp"
+                hidden
+              />
+              <button type="button" class="line-btn" id="uploadBtn">
+                내 이미지 불러오기
+              </button>
+              <button type="button" class="line-btn" id="undoBtn" disabled>
+                이전 상태로 되돌리기
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 02 도구 선택 + 설정 -->
+        <section class="sheet tool-sheet" aria-labelledby="toolTitle">
+          <header class="sheet__head">
+            <h2 id="toolTitle"><span class="no">02</span>작업 도구</h2>
+          </header>
+          <div
+            class="tool-grid"
+            id="toolGrid"
+            role="tablist"
+            aria-label="도구 선택 (화살표 키로 이동)"
+          ></div>
+          <div
+            class="tool-panel"
+            id="toolPanel"
+            role="tabpanel"
+            tabindex="-1"
+          ></div>
+        </section>
+      </div>
+
+      <section
+        class="sheet result-sheet"
+        id="resultSheet"
+        aria-labelledby="resultTitle"
+        hidden
+      >
+        <header class="sheet__head">
+          <h2 id="resultTitle">
+            <span class="no">03</span><span id="resultName">결과</span>
+          </h2>
+          <div class="sheet__tools" id="resultTools"></div>
+        </header>
+        <div id="results"></div>
+      </section>
+
+      <section
+        class="sheet about"
+        id="about"
+        aria-labelledby="aboutTitle"
+        tabindex="-1"
+      >
+        <header class="sheet__head">
+          <h2 id="aboutTitle">
+            <span class="no">04</span>기획 배경 및 기술 검증
+          </h2>
+        </header>
+        <div class="about__grid">
+          <div class="about__lead">
+            <p class="eyebrow">Why this workspace</p>
+            <h3>왜 이 워크스페이스를 만들었나</h3>
+            <p>
+              커머스·브랜드 실무에서는 상품 사진 한 장으로 배너 디자인, 매체별
+              리사이징, 상세페이지 분할·용량 경량화, 쇼핑몰 HTML 링크 작업까지
+              여러 툴을 오가며 반복 작업이 발생합니다.
+            </p>
+            <p>
+              미출시 상품 이미지의 외부 유출 걱정이나 유료 AI 구독 비용 없이
+              팀원 누구나 브라우저에서 즉시 쓸 수 있도록, 무료 오픈소스와 표준
+              웹 API만으로 전 과정을 한 화면에 연결했습니다.
+            </p>
+            <ol class="flow">
+              <li><b>01</b>배경 제거</li>
+              <li><b>02</b>배너·뱃지</li>
+              <li><b>03</b>채널 규격</li>
+              <li><b>04</b>상세 분할·WebP</li>
+              <li><b>05</b>명도 대비</li>
+              <li><b>06</b>반응형 링크</li>
+            </ol>
+          </div>
+          <div class="about__facts">
+            <p class="eyebrow">Implementation</p>
+            <h3>구현 기록</h3>
+            <ul class="facts">
+              <li>
+                <strong>별도 백엔드 없이 실행</strong>
+                <p>
+                  GitHub Pages 같은 정적 호스팅에 올릴 수 있도록, 이미지 편집과
+                  코드 생성을 브라우저에서 처리하는 구조로 만들었습니다.
+                </p>
+              </li>
+              <li>
+                <strong>사진 형태에 맞는 배너 배치</strong>
+                <p>
+                  배경을 제거한 사진과 일반 사진에 서로 다른 배치를 추천합니다.
+                  배너 문구는 웹폰트가 준비된 뒤 Canvas에 그립니다.
+                </p>
+              </li>
+              <li>
+                <strong>글자색 대비와 상품 링크 위치</strong>
+                <p>
+                  작은 글자와 배경의 대비를 4.5:1 기준으로 확인합니다. 링크
+                  위치는 비율 좌표(%)를 사용해 배너 크기가 달라져도 유지합니다.
+                  링크 이름은 스크린 리더가 읽을 수 있게 넣습니다.
+                </p>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <p class="about__license">
+          <b>사용 기술 및 오픈소스 라이선스</b> Canvas API · Web Worker ·
+          WebAssembly · @imgly/background-removal (AGPL-3.0, 01 배경 제거 최초
+          실행 시 로드) · JSZip (MIT) · Pretendard, Instrument Serif (SIL OFL
+          1.1)
+        </p>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>
+        channelcut_studio · 커머스 웹디자인 및 퍼블리싱 반복 실무를 효율화하기
+        위해 설계·구현한 브라우저 워크스페이스입니다. 기본 샘플은 가상 브랜드
+        FITLUNA 작업물을 사용했습니다.
+      </p>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="js/vendor/jszip.min.js"></script>
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>
