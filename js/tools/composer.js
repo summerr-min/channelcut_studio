@@ -1,4 +1,4 @@
-// 02 상품 사진과 문구를 합성해 PC·모바일·피드용 배너를 그린다.
+// 02 상품 사진과 문구를 합성해 배너 3종을 그림
 import { makeCanvas, hasAlpha, roundRect } from '../core/image.js';
 import { canvasToBlob, saveBlob, saveZip } from '../core/download.js';
 import { fromHex, hex, fixContrast, WHITE } from '../core/color.js';
@@ -161,7 +161,7 @@ function onSource() {
   const was = alpha;
   alpha = hasAlpha(src);
   const ok = (id) => (alpha ? LAYOUTS[id].alpha : LAYOUTS[id].opaque);
-  // 투명 여부가 바뀌거나 현재 배치를 쓸 수 없으면 기본 배치를 선택한다.
+  // 투명 여부가 바뀌거나 현재 배치를 쓸 수 없으면 기본 배치로 바꿈
   if (was !== alpha || !ok(layout)) layout = alpha ? 'float' : 'split';
   ref.mode.innerHTML = alpha
     ? '<b>투명 누끼 이미지</b> 플로팅·아치 배치를 추천합니다. 불투명 사각 사진은 스플릿·프레임 배치를 추천합니다.'
@@ -220,13 +220,13 @@ function renderMoods() {
   );
 }
 
-/* ---------- 설정 ---------- */
+/* 설정 */
 function opts() {
   const m = MOODS.find((x) => x.id === mood);
   const bg = fromHex(m.bg);
   return {
     m,
-    // 머리말·뱃지 글자가 바탕에서 읽히도록 포인트 색 밝기를 4.5:1에 맞춤
+    // 머리말과 배지의 글자가 읽히도록 색의 밝기를 조정함
     accentText: hex(fixContrast(fromHex(m.accent), bg)),
     accentFill: hex(fixContrast(fromHex(m.accent), WHITE)),
     eyebrow: ref.eyebrow.value.trim(),
@@ -239,8 +239,8 @@ function opts() {
   };
 }
 
-/* ---------- 글자 ---------- */
-// Canvas에 기본 글꼴로 그려지는 것을 피하려고 문구에 쓰는 웹폰트를 먼저 불러온다.
+/* 글자 그리기 */
+// 문구를 그리기 전에 웹폰트를 먼저 불러옴
 async function fontsReady(o) {
   const ko = [o.title, o.sub, o.cta, o.big, o.small].join('') || '가';
   await Promise.all([
@@ -283,7 +283,7 @@ function wrap(g, text, maxW) {
   return lines;
 }
 
-// 머리말 → 큰 제목 → 보조 문구 → 버튼 순서로 위계를 잡아 상자 안에 세로 가운데 정렬
+// 머리말부터 버튼까지 쌓고 전체를 세로 가운데에 배치함
 function textBlock(g, box, o, { align = 'left', ink, sub } = {}) {
   ink = ink || o.m.ink;
   sub = sub || o.m.sub;
@@ -346,8 +346,8 @@ function textBlock(g, box, o, { align = 'left', ink, sub } = {}) {
   track(g, 0);
 }
 
-/* ---------- 상품·사진 ---------- */
-// 투명 누끼의 실제 상품 영역(작게 줄여 빠르게 계산)
+/* 상품 사진 */
+// 이미지를 작게 줄여 상품이 남은 영역을 찾음
 function alphaBox(src) {
   if (boxCache.has(src)) return boxCache.get(src);
   const k = Math.min(1, 256 / Math.max(src.width, src.height));
@@ -393,7 +393,7 @@ function cover(g, src, x, y, w, h) {
   );
 }
 
-// 누끼 상품을 영역 안에 맞추고 바닥에 붙임 + 접지 그림자
+// 배경이 없는 상품을 바닥에 맞추고 그림자를 그림
 function product(g, src, area, { shadow = 0.5 } = {}) {
   const b = alphaBox(src);
   const s = Math.min(area.w / b.w, area.h / b.h);
@@ -421,7 +421,7 @@ function product(g, src, area, { shadow = 0.5 } = {}) {
   return { x, y, w, h };
 }
 
-/* ---------- 뱃지 ---------- */
+/* 배지 */
 function badge(g, cx, cy, size, o) {
   if (o.badge === 'none' || !o.big) return;
   g.save();
@@ -505,7 +505,7 @@ function badge(g, cx, cy, size, o) {
   g.restore();
 }
 
-/* ---------- 배치 ---------- */
+/* 배치 */
 function draw(W, H, o) {
   const src = ctx.state.source;
   const c = makeCanvas(W, H);
@@ -513,7 +513,7 @@ function draw(W, H, o) {
   g.imageSmoothingQuality = 'high';
   const wide = W / H > 1.25;
   const m = Math.round(Math.min(W, H) * 0.075);
-  const bs = Math.min(W, H) * (wide ? 0.24 : 0.2); // 뱃지 크기
+  const bs = Math.min(W, H) * (wide ? 0.24 : 0.2); // 배지 크기
   g.fillStyle = o.m.bg;
   g.fillRect(0, 0, W, H);
 
@@ -680,7 +680,7 @@ function draw(W, H, o) {
   return c;
 }
 
-/* ---------- 결과 ---------- */
+/* 결과 */
 function render() {
   clearTimeout(timer);
   timer = setTimeout(doRender, 60);

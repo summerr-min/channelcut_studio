@@ -1,4 +1,4 @@
-// 배경 제거 연산을 화면을 그리는 메인 스레드와 분리한다.
+// 화면과 별도로 배경 제거를 처리함
 const LIB = 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm';
 let lib;
 
@@ -11,7 +11,7 @@ self.onmessage = async (e) => {
       model: 'isnet_quint8',
       device: 'cpu',
       output: { format: 'image/png' },
-      // key 예: 'fetch:/models/isnet_quint8', 'compute:inference'
+      // 모델 다운로드와 배경 제거 진행 상태를 전달함
       progress: (key, cur, total) =>
         self.postMessage({ id, type: 'progress', key, cur, total }),
     });

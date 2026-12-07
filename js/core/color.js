@@ -1,4 +1,4 @@
-// 색 계산: RGB ↔ Lab, WCAG 명도 대비, k-means 주요 색 추출
+// 색 변환과 명도 대비 계산 및 주요 색 추출
 import { makeCanvas } from './image.js';
 
 export const hex = (c) =>
@@ -49,7 +49,7 @@ export function toRgb([L, a, b]) {
   ].map((v) => Math.round(Math.max(0, Math.min(255, v))));
 }
 
-// WCAG 2.x 명도 대비
+// WCAG 기준 명도 대비 계산
 export const luminance = ([r, g, b]) =>
   0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 export const ratio = (a, b) => {
@@ -62,7 +62,7 @@ export const INK = [42, 38, 34];
 export const onColor = (bg) =>
   ratio(bg, WHITE) >= ratio(bg, INK) ? WHITE : INK;
 
-// Lab의 a, b 값을 유지하면서 밝기(L)를 조정해 대비를 맞춘다.
+// Lab에서 색 성분은 두고 밝기만 조정해 대비를 맞춤
 export function fixContrast(fg, bg, target = 4.5) {
   if (ratio(fg, bg) >= target) return fg;
   const lab = toLab(fg);
@@ -77,7 +77,7 @@ export function fixContrast(fg, bg, target = 4.5) {
 const d2 = (p, q) =>
   (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2;
 
-// 사진 → 투명한 곳을 뺀 작은 픽셀 목록(Lab)
+// 사진을 줄이고 투명한 곳을 제외한 색을 Lab으로 변환함
 export function samplePixels(src, max = 140) {
   const k = Math.min(1, max / Math.max(src.width, src.height));
   const c = makeCanvas(src.width * k, src.height * k);
@@ -90,7 +90,7 @@ export function samplePixels(src, max = 140) {
   return pts;
 }
 
-// 기존 중심점에서 멀리 떨어진 색부터 고른다. 난수를 쓰지 않아 초기값이 일정하다.
+// 기존 중심점에서 멀리 떨어진 색부터 골라 시작점을 일정하게 잡음
 export function kmeans(pts, k) {
   if (!pts.length) return [];
   const cents = [pts[Math.floor(pts.length / 2)]];

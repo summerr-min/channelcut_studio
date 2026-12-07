@@ -7,7 +7,7 @@
   background: #efece6; /* 불투명 사진: 단색 매트 */
   border: 1px solid var(--line);
 }
-/* 투명 픽셀이 있는 이미지(누끼)일 때만 투명 격자 */
+/* 투명한 이미지에만 격자 배경 표시 */
 .stage.is-alpha {
   background: repeating-conic-gradient(#e6e0d6 0 25%, #f7f4ef 0 50%) 0 0 / 18px
     18px;
@@ -95,13 +95,13 @@
   margin-top: 8px;
 }
 
-/* 02 도구 카드 3×2 */
+/* 도구 카드 배치 */
 .tool-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 10px;
 }
-/* 데스크톱: 2열 × 3행으로 카드 폭을 넓혀 부제를 한 줄로 */
+/* 넓은 화면에서는 도구 카드를 2열로 배치 */
 .tool-card {
   grid-template-columns: auto 1fr;
   grid-template-areas: 'no no' 'icon title' 'desc desc';
@@ -389,7 +389,7 @@
   }
 }
 @media (max-width: 640px) {
-  /* 모바일: 3×2 작은 카드로 줄여 설정 패널이 바로 보이게 */
+  /* 모바일에서는 도구 카드를 3열로 배치 */
   .tool-grid {
     grid-template-columns: repeat(3, 1fr);
     gap: 6px;

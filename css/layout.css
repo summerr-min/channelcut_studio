@@ -59,7 +59,7 @@
   color: var(--sub);
   word-break: keep-all;
 }
-/* 히어로 하단 3단 요약 */
+/* 첫 화면의 기능 요약 */
 .strip {
   margin: 28px 0 0;
   display: grid;
@@ -92,7 +92,7 @@
   white-space: nowrap;
 }
 
-/* 04 기획 배경 및 기술 검증 */
+/* 기획 배경과 구현 기록 */
 .about {
   scroll-margin-top: 16px;
 }
@@ -248,7 +248,7 @@
   flex-wrap: wrap;
 }
 
-/* 01 작업실은 스크롤해도 따라오게 */
+/* 스크롤해도 작업실이 따라오게 설정 */
 .stage-sheet {
   position: sticky;
   top: 16px;

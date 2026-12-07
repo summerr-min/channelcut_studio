@@ -1,5 +1,5 @@
-// 01 배경 제거 결과의 투명 여백과 그림자를 조정하고 PNG로 저장한다.
-// 배경 제거를 처음 실행할 때 Worker에서 라이브러리와 모델을 불러온다.
+// 01 배경 제거 후 여백과 그림자를 조정해 PNG로 저장함
+// 첫 실행에 워커가 라이브러리와 모델을 불러옴
 import { makeCanvas, clamp } from '../core/image.js';
 import { canvasToBlob, saveBlob } from '../core/download.js';
 
@@ -31,8 +31,8 @@ const PANEL = `
 
 let worker = null;
 let jobSeq = 0;
-let running = null; // 계산 중인 { id, source }
-const cache = new WeakMap(); // 원본 캔버스 → { cut, ms }
+let running = null; // 처리 중인 작업 번호와 원본 이미지
+const cache = new WeakMap(); // 원본 이미지별 배경 제거 결과와 걸린 시간
 let ctx, ref, unsub, out, timer, tick;
 
 function mount(c) {
@@ -67,7 +67,7 @@ function unmount() {
   clearInterval(tick);
   ctx.stage.setOverlay(null);
   ref = null;
-  // 계산은 멈추지 않음. 끝나면 결과를 저장해 두었다가 다시 열 때 보여 줌
+  // 도구를 나가도 계산은 계속하고 다시 열면 저장한 결과를 보여 줌
 }
 
 // 작업실 이미지가 바뀌거나 도구를 다시 열 때 화면 상태 맞추기
@@ -91,7 +91,7 @@ function sync() {
       '<p class="empty">[배경 제거 시작] 실행 시 원본과 결과를 나란히 표시합니다.</p>';
 }
 
-/* ---------- 계산 ---------- */
+/* 배경 제거 처리 */
 function getWorker() {
   if (worker) return worker;
   worker = new Worker(new URL('./cutout-worker.js', import.meta.url), {
@@ -103,7 +103,7 @@ function getWorker() {
   return worker;
 }
 
-const bytes = new Map(); // 내려받는 파일별 { cur, total }
+const bytes = new Map(); // 파일별로 받은 용량과 전체 용량
 let phase = 1,
   startedAt = 0,
   computeAt = 0,
@@ -145,7 +145,7 @@ function onWorker(e) {
         cur += b.cur;
         total += b.total;
       });
-      // 파일이 하나씩 추가되며 전체 크기가 늘어나므로, 막대가 뒤로 가지 않게 큰 값만 반영(최소 56MB 기준)
+      // 전체 용량이 늘어도 진행률 막대가 뒤로 가지 않게 함
       shown = Math.max(shown, cur / Math.max(total, 56e6));
       if (phase === 1) setProgress(1, shown);
     } else {
@@ -199,7 +199,7 @@ function fail(msg) {
   }
 }
 
-/* ---------- 진행 표시 ---------- */
+/* 진행 표시 */
 function setProgress(step, ratio) {
   if (!ref) return;
   phase = step;
@@ -250,7 +250,7 @@ function showBusyOverlay() {
   });
 }
 
-/* ---------- 다듬기: 여백 재단 + 바닥 그림자 ---------- */
+/* 여백 자르기와 바닥 그림자 */
 function alphaBox(c) {
   const g = c.getContext('2d', { willReadFrequently: true });
   const { width: w, height: h } = c;
@@ -292,7 +292,7 @@ function finalCanvas(cut) {
   const c = makeCanvas(W, H);
   const g = c.getContext('2d');
   if (sh) {
-    // 바닥에 닿는 부분에 납작한 타원 그림자 (ctx.filter 없이 방사형 그라데이션)
+    // 바닥이 닿는 위치에 가장자리가 흐린 타원 그림자를 그림
     const cx = ox + box.w / 2,
       cy = oy + box.h - shH * 0.15;
     const rx = box.w * 0.42,
@@ -314,7 +314,7 @@ function finalCanvas(cut) {
   return c;
 }
 
-/* ---------- 결과 ---------- */
+/* 결과 */
 function render() {
   clearTimeout(timer);
   timer = setTimeout(doRender, 40);

@@ -1,4 +1,4 @@
-// 채널컷 스튜디오: 화면 틀, 샘플·업로드, 도구 전환
+// 작업실 화면과 이미지 불러오기 및 도구 전환
 import {
   state,
   setSource,
@@ -11,7 +11,7 @@ import * as stage from './core/stage.js';
 
 const $ = (id) => document.getElementById(id);
 
-/* ---------- 샘플 (연습용 가칭 브랜드 FITLUNA 이미지만) ---------- */
+/* 가상 브랜드 FITLUNA 샘플 이미지 */
 const SAMPLES = [
   { file: 'camisole.jpg', label: '캐미솔 상품컷', short: '캐미솔' },
   {
@@ -32,7 +32,7 @@ const SAMPLES = [
   { file: 'model_earring.jpg', label: '귀걸이 모델컷', short: '모델컷' },
 ];
 
-/* ---------- 도구 6칸 ---------- */
+/* 작업 도구 목록 */
 const ICON = {
   cutout:
     '<path d="M6 3v4M3 6h4M18 3v4M21 6h-4M6 21v-4M3 18h4M18 21v-4M21 18h-4" /><path d="M9 16c0-3 1.5-6 3-8 1.5 2 3 5 3 8a3 3 0 0 1-6 0Z" />',
@@ -98,7 +98,7 @@ const TOOLS = [
   },
 ];
 
-let current = null; // { id, mod }
+let current = null; // 현재 열린 도구의 이름과 모듈
 let switching = 0;
 
 function renderTools() {
@@ -122,7 +122,7 @@ function renderTools() {
     b.addEventListener('click', () => openTool(t.id));
     grid.appendChild(b);
   });
-  // 탭 목록 키보드: 화살표·Home·End로 이동, Enter·Space로 열기(버튼 기본 동작)
+  // 화살표와 Home 및 End로 이동하고 Enter나 Space로 도구 열기
   grid.addEventListener('keydown', (e) => {
     const cards = [...grid.querySelectorAll('.tool-card')];
     const i = cards.indexOf(document.activeElement);
@@ -169,7 +169,7 @@ async function openTool(id) {
   panel.innerHTML = '<p class="hint">도구 불러오는 중…</p>';
   try {
     const mod = (await t.load()).default;
-    if (ticket !== switching) return; // 그 사이 다른 도구를 눌렀으면 무시
+    if (ticket !== switching) return; // 다른 도구로 이동했으면 이전 요청 무시
     panel.innerHTML = '';
     current = { id, mod };
     mod.mount(context(panel));
@@ -180,7 +180,7 @@ async function openTool(id) {
   }
 }
 
-/* ---------- 도구에 넘겨주는 공용 기능 ---------- */
+/* 도구에서 같이 쓰는 기능 */
 const results = {
   show(title) {
     $('resultName').textContent = title;
@@ -203,7 +203,7 @@ function context(panel) {
     toast,
     subscribe,
     loadSample: (file) => loadSample(SAMPLES.findIndex((x) => x.file === file)),
-    // 결과를 작업실 이미지로 보내고(다음 도구의 원본), 원하면 그 도구를 바로 엶
+    // 결과를 작업 이미지로 쓰고 지정한 다음 도구를 엶
     sendToStage(canvas, { from, next } = {}) {
       setSource(canvas, { name: state.name, from });
       toast(
@@ -214,7 +214,7 @@ function context(panel) {
   };
 }
 
-/* ---------- 샘플·업로드 ---------- */
+/* 샘플과 내 이미지 불러오기 */
 function renderSamples() {
   const list = $('sampleList');
   SAMPLES.forEach((s, i) => {
@@ -289,7 +289,7 @@ window.addEventListener('paste', (e) => {
 });
 
 subscribe((s) => {
-  // 투명 픽셀이 있는 이미지일 때만 작업실 바탕을 투명 격자로
+  // 투명한 이미지에만 작업실 격자 배경 표시
   if (s.source) $('stage').classList.toggle('is-alpha', hasAlpha(s.source));
   const fromText =
     { sample: '샘플', upload: '내 이미지' }[s.from] ||
@@ -300,8 +300,8 @@ subscribe((s) => {
   $('undoBtn').disabled = s.history.length === 0;
 });
 
-/* ---------- 정보 창·알림 ---------- */
-// 스크롤과 함께 키보드 초점도 설명 섹션으로 옮긴다.
+/* 설명 화면 이동과 알림 */
+// 설명으로 스크롤하고 키보드 초점도 옮김
 $('infoBtn').addEventListener('click', (e) => {
   e.preventDefault();
   const about = $('about');
@@ -322,7 +322,7 @@ function toast(msg) {
   toastTimer = setTimeout(() => t.classList.remove('is-on'), 2800);
 }
 
-/* ---------- 시작 ---------- */
+/* 초기 화면 */
 renderTools();
 renderSamples();
 await loadSample(0);

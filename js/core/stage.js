@@ -1,13 +1,13 @@
-// 작업 이미지를 그리고 도구에 이미지 기준 포인터 좌표를 전달한다.
+// 작업 이미지를 그리고 이미지 기준 좌표를 도구에 넘김
 import { state, subscribe } from './state.js';
 
 const wrap = document.getElementById('stage');
 const canvas = document.getElementById('stageCanvas');
 const g = canvas.getContext('2d');
 
-let overlay = null; // (g, rect) => void  도구가 이미지 위에 그릴 것
-let pointer = null; // { down, move, up } 이미지 좌표(0~1)를 받는 도구 핸들러
-let rect = { x: 0, y: 0, w: 0, h: 0, scale: 1 }; // 화면 안에서 이미지가 그려진 위치(CSS px)
+let overlay = null; // 이미지 위에 표시를 그리는 함수
+let pointer = null; // 0부터 1까지의 이미지 좌표를 받는 함수
+let rect = { x: 0, y: 0, w: 0, h: 0, scale: 1 }; // 화면에서 이미지가 그려진 위치와 크기
 let timer = 0;
 
 export function redraw() {
@@ -48,13 +48,13 @@ function draw() {
   }
 }
 
-// 도구가 표시(중심점, 분할선, 클릭 영역 등)를 그릴 때 사용
+// 이미지 위에 중심점이나 분할선 등을 표시할 때 사용함
 export function setOverlay(fn) {
   overlay = fn;
   redraw();
 }
 
-// 도구가 클릭·드래그 위치를 받을 때 사용. 좌표는 이미지 기준 0~1
+// 클릭이나 드래그 위치를 이미지 기준 비율로 넘김
 export function setPointer(handlers) {
   pointer = handlers;
   wrap.classList.toggle('is-pick', !!handlers);
@@ -88,5 +88,5 @@ canvas.addEventListener('pointerup', (e) => {
 new ResizeObserver(redraw).observe(wrap);
 subscribe(redraw);
 
-// 화면 안에서 이미지가 그려진 위치(CSS px). 끌기 허용 범위 계산 등에 사용
+// 화면 기준 이미지 위치와 크기를 돌려줌
 export const getRect = () => rect;

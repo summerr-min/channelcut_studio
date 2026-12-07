@@ -1,13 +1,13 @@
-// 현재 이미지와 되돌리기 기록을 공유한다. 도구에서 적용한 결과가 다음 도구의 입력이 된다.
+// 현재 이미지와 되돌리기 기록을 도구 사이에서 공유함
 
 const MAX_HISTORY = 6;
 const listeners = new Set();
 
 export const state = {
   source: null, // HTMLCanvasElement
-  name: 'image', // 저장 파일 이름에 쓰는 기본 이름
-  from: '', // 어디서 온 이미지인지 (sample / upload / 도구 번호)
-  history: [], // 이전 단계 { source, name, from }
+  name: 'image', // 저장할 때 쓸 기본 이름
+  from: '', // 샘플이나 업로드 또는 도구 결과 구분
+  history: [], // 이전 이미지와 이름 및 출처
 };
 
 export function setSource(canvas, { name = state.name, from = '' } = {}) {
@@ -25,7 +25,7 @@ export function setSource(canvas, { name = state.name, from = '' } = {}) {
   emit();
 }
 
-// 샘플·업로드처럼 새로 시작할 때는 기록을 비움
+// 샘플이나 내 사진을 새로 열면 기록을 비움
 export function resetSource(canvas, { name, from }) {
   state.history = [];
   state.source = canvas;

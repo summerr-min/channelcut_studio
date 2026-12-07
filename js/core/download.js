@@ -1,4 +1,4 @@
-// 저장 도우미 (개별 파일, ZIP)
+// 개별 파일과 ZIP 저장
 
 export const EXT = {
   'image/jpeg': 'jpg',
@@ -27,9 +27,9 @@ export function saveBlob(blob, name) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1500);
 }
 
-// files: [{ name, blob }]
+// 파일 이름과 데이터를 받아 ZIP으로 묶음
 export async function saveZip(files, zipName) {
-  // JSZip은 index.html에서 일반 스크립트로 먼저 불러옴 (폴더 안 파일이라 외부 차단에도 동작)
+  // JSZip은 프로젝트에 포함된 파일에서 먼저 불러옴
   if (typeof window.JSZip === 'undefined')
     throw new Error('ZIP 기능을 불러오지 못했습니다.');
   const zip = new window.JSZip();

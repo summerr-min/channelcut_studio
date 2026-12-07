@@ -1,4 +1,4 @@
-// 05 이미지의 주요 색을 추출하고 대비 보정 전후를 비교한다.
+// 05 이미지에서 색을 뽑고 대비 보정 전후를 비교함
 import {
   hex,
   kmeans,
@@ -24,11 +24,11 @@ const PANEL = `
   </div>`;
 
 let ctx, ref, out, unsub, timer;
-let colors = []; // [{ rgb, lab, share }]
-let roles = null; // { bg, text, sub, point }
+let colors = []; // 뽑은 색과 이미지에서 차지하는 비율
+let roles = null; // 배경과 글자 및 포인트에 쓸 색
 let pointIdx = 0,
   picked = null;
-const fixed = true; // 보정 전·후를 처음부터 나란히 표시
+const fixed = true; // 보정 전후를 처음부터 나란히 표시
 
 function mount(c) {
   ctx = c;
@@ -49,7 +49,7 @@ function unmount() {
   ref = null;
 }
 
-/* ---------- 추출 ---------- */
+/* 주요 색 추출 */
 function analyze() {
   clearTimeout(timer);
   timer = setTimeout(() => {
@@ -58,7 +58,7 @@ function analyze() {
     const pts = samplePixels(src);
     colors = kmeans(pts, 5);
     picked = null;
-    // 포인트 기본값: 너무 밝거나 어둡지 않은 색 가운데 가장 채도가 높은 색
+    // 지나치게 밝거나 어두운 색을 빼고 채도가 가장 높은 색을 고름
     const mids = colors
       .map((c, i) => ({ c, i }))
       .filter(({ c }) => c.lab[0] > 22 && c.lab[0] < 82);
@@ -94,7 +94,7 @@ function pick(p) {
   renderAll();
 }
 
-// 역할 정하기: 가장 밝은 색 = 배경, 가장 어두운 색 = 본문, 중간 밝기 = 보조 글자
+// 밝은 색은 배경에 쓰고 어두운 색은 본문에 쓰며 중간 밝기는 보조 글자에 씀
 function assignRoles() {
   const byL = [...colors].sort((a, b) => b.lab[0] - a.lab[0]);
   const bg = byL[0].rgb;
@@ -108,7 +108,7 @@ function assignRoles() {
   return { bg, text, sub, point };
 }
 
-/* ---------- 화면 ---------- */
+/* 화면에 색 표시 */
 function renderAll() {
   if (!ref || !colors.length) return;
   roles = assignRoles();
@@ -157,7 +157,7 @@ function renderChips() {
   );
 }
 
-// 점검할 글자·바탕 쌍
+// 대비를 확인할 글자색과 배경색 조합
 function pairs(r) {
   return [
     { id: 'point', name: '포인트 글자', fg: r.point, bg: r.bg },

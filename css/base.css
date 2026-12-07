@@ -1,4 +1,4 @@
-/* 색·글꼴·공통 요소 */
+/* 색과 글꼴 등 공통 스타일 */
 :root {
   --paper: #f6f1e9;
   --card: #fffdf9;
@@ -162,7 +162,7 @@ input[type='range'] {
   accent-color: var(--accent);
 }
 
-/* 세그먼트 */
+/* 선택 버튼 묶음 */
 .seg {
   display: grid;
   grid-auto-flow: column;

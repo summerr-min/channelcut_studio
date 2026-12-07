@@ -1,5 +1,5 @@
-// 06 배너 위에 지정한 영역을 이미지 기준 비율로 저장한다.
-// 링크의 위치와 크기에 % 값을 사용해 배너가 줄어들어도 같은 부분을 가리킨다.
+// 06 배너 위에 지정한 영역을 이미지 기준 비율로 저장함
+// 배너가 작아져도 링크가 같은 상품 위치를 가리킴
 import { clamp } from '../core/image.js';
 import { canvasToBlob } from '../core/download.js';
 
@@ -20,9 +20,9 @@ const PANEL = `
   </div>`;
 
 let ctx, ref, out, unsub, timer;
-let boxes = []; // { x, y, w, h (0~1), href, label }
+let boxes = []; // 영역의 위치와 크기 및 링크 정보
 let sel = -1;
-let act = null; // 끌기 상태 { mode: 'new'|'move', start, orig }
+let act = null; // 영역을 새로 긋거나 옮기는 상태
 let previewUrl = '';
 let width = 'pc';
 let showBoxes = true;
@@ -66,10 +66,10 @@ async function onSource() {
   ref.src.value = `${ctx.state.name}.jpg`;
   if (previewUrl) URL.revokeObjectURL(previewUrl);
   previewUrl = URL.createObjectURL(await canvasToBlob(src, 'image/jpeg', 0.85));
-  addExample(false); // 탭을 열면 예시 영역 1개로 미리보기·코드를 바로 표시
+  addExample(false); // 탭을 열면 예시 영역 하나를 바로 표시
 }
 
-// 예시 영역: 가로형 배너는 오른쪽 상품, 그 밖에는 가운데 상품 자리
+// 가로 배너는 오른쪽 상품에 예시를 두고 나머지는 가운데에 둠
 function addExample(more) {
   const src = ctx.state.source;
   const wide = src.width / src.height > 1.3;
@@ -116,7 +116,7 @@ function addExample(more) {
   update();
 }
 
-/* ---------- 작업실에서 그리기 ---------- */
+/* 작업실에서 링크 영역 그리기 */
 const inside = (b, p) =>
   p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h;
 
@@ -156,7 +156,7 @@ function move(p) {
 function up() {
   if (act?.mode === 'new') {
     const b = boxes[sel];
-    // 너무 작으면(그냥 클릭) 지움
+    // 너무 작게 잡힌 영역은 지움
     if (b.w < 0.02 || b.h < 0.02) {
       boxes.splice(sel, 1);
       sel = -1;
@@ -195,7 +195,7 @@ function overlay(g, r) {
   });
 }
 
-/* ---------- 패널 목록 ---------- */
+/* 링크 영역 목록 */
 function update() {
   ctx.stage.redraw();
   renderList();
@@ -248,7 +248,7 @@ function renderList() {
   });
 }
 
-/* ---------- 코드 ---------- */
+/* 링크 코드 생성 */
 const pct = (v) => `${(Math.round(v * 10000) / 100).toString()}%`;
 const esc = (s) =>
   String(s)

@@ -1,10 +1,10 @@
-// 이미지 불러오기·변환 도우미
+// 이미지 불러오기와 변환
 
 export const MAX_BYTES = 20 * 1024 * 1024;
 export const MAX_PIXELS = 50e6;
 const TYPES = /^image\/(png|jpeg|webp)$/;
 
-// 파일을 캔버스로 변환한다. 오류 메시지는 화면에 그대로 표시한다.
+// 캔버스로 변환하고 오류 메시지는 화면에 그대로 표시함
 export async function fileToCanvas(file) {
   if (!file) throw new Error('파일이 없습니다.');
   if (!TYPES.test(file.type))
@@ -66,7 +66,7 @@ export function averageColor(src) {
   return '#' + [r, gr, b].map((v) => v.toString(16).padStart(2, '0')).join('');
 }
 
-// 축소한 작업 이미지에서 투명 픽셀이 있는지 확인한다.
+// 이미지를 줄여 투명 픽셀이 있는지 확인함
 export function hasAlpha(src) {
   const s = 64;
   const c = makeCanvas(s, s);

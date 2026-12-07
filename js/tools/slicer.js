@@ -1,4 +1,4 @@
-// 04 긴 상세페이지 이미지를 여러 컷으로 나누고 압축한다.
+// 04 긴 상세페이지 이미지를 여러 컷으로 나눠 압축함
 import { makeCanvas, clamp } from '../core/image.js';
 import { canvasToBlob, saveBlob, saveZip } from '../core/download.js';
 
@@ -29,10 +29,10 @@ let ctx,
   unsub,
   timer,
   ticket = 0;
-let cuts = []; // 자를 y 위치(px). 0과 끝은 넣지 않음
+let cuts = []; // 이미지의 위와 아래 끝을 제외한 분할 위치
 let manual = false;
 let drag = -1;
-let last = null; // 마지막 계산 결과 { files, ... }
+let last = null; // 마지막 분할과 압축 결과
 const rowCache = new WeakMap();
 
 function mount(c) {
@@ -97,8 +97,8 @@ function onSource() {
   autoCuts();
 }
 
-/* ---------- 분할선 ---------- */
-// 픽셀 사이 색 차이가 작은 행을 분할선으로 쓸 여백 후보로 본다.
+/* 분할선 */
+// 픽셀 사이 색 차이가 작은 곳을 여백 후보로 봄
 function rowBusy(src) {
   if (rowCache.has(src)) return rowCache.get(src);
   const w = Math.min(src.width, 400);
@@ -135,7 +135,7 @@ function autoCuts() {
     while (y < H - 40) {
       let best = y;
       if (busy) {
-        // 기준 높이의 18% 안에서 목표 위치보다 위쪽의 여백 후보를 찾는다.
+        // 목표 위치에서 위로 최대 18퍼센트까지 여백을 찾음
         const from = Math.max(
           (cuts.at(-1) || 0) + 80,
           Math.round(y - step * 0.18),
@@ -264,7 +264,7 @@ function update() {
   encode();
 }
 
-/* ---------- 압축 ---------- */
+/* 이미지 압축 */
 function encode() {
   clearTimeout(timer);
   timer = setTimeout(doEncode, 250);
@@ -282,12 +282,12 @@ async function doEncode() {
     const c = makeCanvas(src.width, s.h);
     const g = c.getContext('2d');
     g.fillStyle = '#fff';
-    g.fillRect(0, 0, c.width, c.height); // 투명한 곳은 흰색으로(상세페이지 바탕)
+    g.fillRect(0, 0, c.width, c.height); // 투명한 부분은 흰색으로 채움
     g.drawImage(src, 0, s.y, src.width, s.h, 0, 0, src.width, s.h);
     const png = await canvasToBlob(c, 'image/png');
     let blob = await canvasToBlob(c, 'image/webp', q);
     if (webpOk === null) webpOk = blob.type === 'image/webp';
-    // WebP로 저장하지 못하는 브라우저(일부 사파리)는 JPG로 대신 저장
+    // WebP로 저장할 수 없으면 JPG로 대신 저장함
     if (!webpOk) blob = await canvasToBlob(c, 'image/jpeg', q);
     if (my !== ticket || !ref) return;
     files.push({
@@ -363,7 +363,7 @@ function render(files) {
   out.replaceChildren(head, grid, code);
 }
 
-// 조각을 빈틈 없이 이어 붙이는 코드: 첫 조각만 바로 불러오고 나머지는 스크롤할 때(lazy)
+// 첫 이미지는 바로 불러오고 나머지는 스크롤할 때 불러오도록 함
 function detailHtml(files) {
   const imgs = files
     .map(

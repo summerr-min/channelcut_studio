@@ -126,7 +126,7 @@ function mount(c) {
     resetForSource();
   });
 
-  // 작업실 클릭 → 중심점
+  // 작업실에서 누른 위치를 이미지 중심점으로 씀
   ctx.stage.setPointer({
     down: (p) => setFocus(p),
     move: (p) => setFocus(p),
@@ -170,7 +170,7 @@ function setFocus(p) {
   render();
 }
 
-/* ---------- 설정 ---------- */
+/* 설정 */
 const radio = (name) =>
   ctx.panel.querySelector(`input[name="${name}"]:checked`).value;
 function opts() {
@@ -289,7 +289,7 @@ function renderChips() {
   });
 }
 
-/* ---------- 그리기 ---------- */
+/* 이미지 그리기 */
 function draw(W, H, o) {
   const src = ctx.state.source;
   const c = makeCanvas(W, H);
@@ -325,7 +325,7 @@ function fillBackground(g, W, H, o, r) {
     g.fillStyle = o.fillColor;
     g.fillRect(0, 0, W, H);
   } else if (o.fill === 'blur') {
-    // ctx.filter 대신 이미지를 작게 줄인 뒤 두 번 확대해 흐린 배경을 만든다.
+    // 이미지를 작게 줄인 뒤 두 번 확대해 흐린 배경을 만듦
     const s = Math.max(W / iw, H / ih) * 1.1;
     const dw = iw * s,
       dh = ih * s;
@@ -445,8 +445,8 @@ function readable(hex) {
     : '#ffffff';
 }
 
-/* ---------- 결과 ---------- */
-// 짧은 시간에 연속된 설정 변경은 한 번의 그리기로 묶는다.
+/* 결과 */
+// 짧은 시간에 변경된 설정을 모아 한 번만 그림
 function render() {
   clearTimeout(timer);
   timer = setTimeout(doRender, 30);
