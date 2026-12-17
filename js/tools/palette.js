@@ -20,7 +20,7 @@ const PANEL = `
   </div>
   <div class="panel-block">
     <h3>명도 대비 점검 <small>WCAG 2.1 AA</small></h3>
-    <p class="hint">본문 텍스트는 배경과 4.5:1 이상의 명도 대비를 권장합니다. 기존 색조(Hue)는 유지한 채 명도만 조정해 가독성을 확보합니다.</p>
+    <p class="hint">본문 글자는 배경과 명도 대비 4.5:1 이상을 권장합니다. 대비가 모자라면 색조(Hue)는 그대로 두고 명도만 바꿔 맞춥니다.</p>
   </div>`;
 
 let ctx, ref, out, unsub, timer;

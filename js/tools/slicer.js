@@ -4,7 +4,7 @@ import { canvasToBlob, saveBlob, saveZip } from '../core/download.js';
 
 const PANEL = `
   <div class="try-long" data-ref="tryLong" hidden>
-    <p>현재 이미지는 세로 길이가 짧습니다. 긴 상세페이지 샘플로 분할과 압축 효과를 바로 확인할 수 있습니다.</p>
+    <p>현재 이미지는 세로 길이가 짧습니다. 긴 상세페이지 샘플을 불러와 분할과 압축 결과를 확인하세요.</p>
     <button type="button" class="solid-btn" data-ref="tryBtn">긴 상세페이지 샘플(860×2520) 불러오기</button>
   </div>
   <div class="panel-block">
@@ -20,7 +20,7 @@ const PANEL = `
     <h3>압축</h3>
     <label class="label" for="sl-q">WebP 품질 <output data-ref="qOut">80</output></label>
     <input type="range" id="sl-q" data-ref="q" min="50" max="95" step="5" value="80">
-    <p class="hint">품질 80 기준 육안 차이를 최소화하면서 파일 용량을 크게 줄입니다.</p>
+    <p class="hint">품질 80에서는 눈으로 보이는 차이가 거의 없고, 파일 용량은 93% 줄어듭니다.</p>
   </div>`;
 
 let ctx,

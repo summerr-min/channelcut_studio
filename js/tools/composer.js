@@ -164,8 +164,8 @@ function onSource() {
   // 투명 여부가 바뀌거나 현재 배치를 쓸 수 없으면 기본 배치로 바꿈
   if (was !== alpha || !ok(layout)) layout = alpha ? 'float' : 'split';
   ref.mode.innerHTML = alpha
-    ? '<b>투명 누끼 이미지</b> 플로팅·아치 배치를 추천합니다. 불투명 사각 사진은 스플릿·프레임 배치를 추천합니다.'
-    : '<b>불투명 사각 사진</b> 스플릿·프레임 배치를 추천합니다. 투명 누끼 이미지는 플로팅 배치를 자동으로 추천합니다.';
+    ? '불투명한 사각 사진에는 스플릿·프레임 배치를, <b>투명 누끼 이미지</b>에는 플로팅 배치를 자동으로 추천합니다.'
+    : '<b>불투명한 사각 사진</b>에는 스플릿·프레임 배치를, 투명 누끼 이미지에는 플로팅 배치를 자동으로 추천합니다.';
   ref.mode.dataset.kind = alpha ? 'alpha' : 'opaque';
   renderLayouts();
   render();

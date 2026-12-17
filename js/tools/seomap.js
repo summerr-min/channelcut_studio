@@ -6,7 +6,7 @@ import { canvasToBlob } from '../core/download.js';
 const PANEL = `
   <div class="panel-block">
     <h3>클릭 영역 <small>작업실 이미지 위 드래그</small></h3>
-    <p class="hint">좌측 이미지 위를 드래그해 링크 영역을 지정하세요. 생성된 박스는 클릭해 선택하거나 드래그해 위치를 옮길 수 있습니다.</p>
+    <p class="hint">작업실 이미지 위를 드래그해 링크 영역을 지정하세요. 생성된 박스는 클릭해 선택하거나 드래그해 위치를 옮길 수 있습니다.</p>
     <div class="row"><button type="button" class="line-btn" data-ref="example">예시 영역 추가</button><button type="button" class="line-btn" data-ref="clear">영역 전체 초기화</button></div>
     <ol class="hs-list" data-ref="list"></ol>
   </div>
